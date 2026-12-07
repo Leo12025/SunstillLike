@@ -1,0 +1,422 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1C0000000000000000000001 /* SunstillLikeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000001 /* SunstillLikeApp.swift */; };
+		1C0000000000000000000002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000003 /* Models.swift */; };
+		1C0000000000000000000003 /* SolarEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000004 /* SolarEngine.swift */; };
+		1C0000000000000000000004 /* Looks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000005 /* Looks.swift */; };
+		1C0000000000000000000005 /* RenderEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000006 /* RenderEngine.swift */; };
+		1C0000000000000000000006 /* WallpaperController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000007 /* WallpaperController.swift */; };
+		1C0000000000000000000007 /* ControlPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000008 /* ControlPanel.swift */; };
+		1C0000000000000000000008 /* SolarEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000009 /* SolarEngineTests.swift */; };
+		1C0000000000000000000009 /* Models.swift in Sources (Tests) */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000003 /* Models.swift */; };
+		1C000000000000000000000A /* SolarEngine.swift in Sources (Tests) */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000004 /* SolarEngine.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1F0000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1D0000000000000000000001;
+			remoteInfo = SunstillLike;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1B0000000000000000000001 /* SunstillLikeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunstillLikeApp.swift; sourceTree = "<group>"; };
+		1B0000000000000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1B0000000000000000000003 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		1B0000000000000000000004 /* SolarEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarEngine.swift; sourceTree = "<group>"; };
+		1B0000000000000000000005 /* Looks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Looks.swift; sourceTree = "<group>"; };
+		1B0000000000000000000006 /* RenderEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderEngine.swift; sourceTree = "<group>"; };
+		1B0000000000000000000007 /* WallpaperController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperController.swift; sourceTree = "<group>"; };
+		1B0000000000000000000008 /* ControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlPanel.swift; sourceTree = "<group>"; };
+		1B0000000000000000000009 /* SolarEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarEngineTests.swift; sourceTree = "<group>"; };
+		1B000000000000000000000A /* SunstillLike.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SunstillLike.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B000000000000000000000B /* SunstillLikeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SunstillLikeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1E0000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1E0000000000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1A0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000010 /* App */,
+				1A0000000000000000000015 /* Sources */,
+				1A0000000000000000000016 /* Tests */,
+				1A0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1B000000000000000000000A /* SunstillLike.app */,
+				1B000000000000000000000B /* SunstillLikeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000010 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1B0000000000000000000001 /* SunstillLikeApp.swift */,
+				1B0000000000000000000002 /* Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000015 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				1A0000000000000000000011 /* Core */,
+				1A0000000000000000000012 /* Rendering */,
+				1A0000000000000000000013 /* Wallpaper */,
+				1A0000000000000000000014 /* UI */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000011 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				1B0000000000000000000003 /* Models.swift */,
+				1B0000000000000000000004 /* SolarEngine.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000012 /* Rendering */ = {
+			isa = PBXGroup;
+			children = (
+				1B0000000000000000000005 /* Looks.swift */,
+				1B0000000000000000000006 /* RenderEngine.swift */,
+			);
+			path = Rendering;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000013 /* Wallpaper */ = {
+			isa = PBXGroup;
+			children = (
+				1B0000000000000000000007 /* WallpaperController.swift */,
+			);
+			path = Wallpaper;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000014 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				1B0000000000000000000008 /* ControlPanel.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		1A0000000000000000000016 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				1B0000000000000000000009 /* SolarEngineTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1D0000000000000000000001 /* SunstillLike */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1H0000000000000000000002 /* Build configuration list for PBXNativeTarget "SunstillLike" */;
+			buildPhases = (
+				1E0000000000000000000001 /* Sources */,
+				1E0000000000000000000002 /* Frameworks */,
+				1E0000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SunstillLike;
+			productName = SunstillLike;
+			productReference = 1B000000000000000000000A /* SunstillLike.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1D0000000000000000000002 /* SunstillLikeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1H0000000000000000000003 /* Build configuration list for PBXNativeTarget "SunstillLikeTests" */;
+			buildPhases = (
+				1E0000000000000000000004 /* Sources */,
+				1E0000000000000000000005 /* Frameworks */,
+				1E0000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1F0000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = SunstillLikeTests;
+			productName = SunstillLikeTests;
+			productReference = 1B000000000000000000000B /* SunstillLikeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1A0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					1D0000000000000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					1D0000000000000000000002 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = 1H0000000000000000000001 /* Build configuration list for PBXProject "SunstillLike" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 1A0000000000000000000002;
+			productRefGroup = 1A0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1D0000000000000000000001 /* SunstillLike */,
+				1D0000000000000000000002 /* SunstillLikeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1E0000000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1E0000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1E0000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C0000000000000000000001 /* SunstillLikeApp.swift in Sources */,
+				1C0000000000000000000002 /* Models.swift in Sources */,
+				1C0000000000000000000003 /* SolarEngine.swift in Sources */,
+				1C0000000000000000000004 /* Looks.swift in Sources */,
+				1C0000000000000000000005 /* RenderEngine.swift in Sources */,
+				1C0000000000000000000006 /* WallpaperController.swift in Sources */,
+				1C0000000000000000000007 /* ControlPanel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1E0000000000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C0000000000000000000008 /* SolarEngineTests.swift in Sources */,
+				1C0000000000000000000009 /* Models.swift in Sources (Tests) */,
+				1C000000000000000000000A /* SolarEngine.swift in Sources (Tests) */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1F0000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1D0000000000000000000001 /* SunstillLike */;
+			targetProxy = 1F0000000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1G0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1G0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1G0000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				ENABLE_TESTABILITY = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.sunstilllike;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1G0000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.sunstilllike;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		1G0000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.sunstilllike.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1G0000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.sunstilllike.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1H0000000000000000000001 /* Build configuration list for PBXProject "SunstillLike" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1G0000000000000000000001 /* Debug */,
+				1G0000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1H0000000000000000000002 /* Build configuration list for PBXNativeTarget "SunstillLike" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1G0000000000000000000003 /* Debug */,
+				1G0000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1H0000000000000000000003 /* Build configuration list for PBXNativeTarget "SunstillLikeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1G0000000000000000000005 /* Debug */,
+				1G0000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1A0000000000000000000001 /* Project object */;
+}
