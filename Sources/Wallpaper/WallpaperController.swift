@@ -25,6 +25,7 @@ final class WallpaperController: ObservableObject {
     @Published private(set) var cloudCover: Double = 0
 
     private let renderer = RenderEngine()
+    private let metalRenderer = MetalRenderEngine()
     private let weatherService = WeatherService.shared
     private let locationManager = CLLocationManager()
     private var timer: Timer?
@@ -157,10 +158,12 @@ final class WallpaperController: ObservableObject {
             effectiveCloud = value
         }
 
-        let image = renderer.image(
-            for: position,
-            look: look,
-            cloudCover: effectiveCloud,
+        // Metal 优先，失败时回退到 Core Graphics
+        let image = metalRenderer.render(
+            for: position, look: look, cloudCover: effectiveCloud,
+            size: CGSize(width: 2560, height: 1600)
+        ) ?? renderer.image(
+            for: position, look: look, cloudCover: effectiveCloud,
             size: CGSize(width: 2560, height: 1600)
         )
         do {

@@ -32,6 +32,17 @@ struct City: Identifiable, Hashable, Codable {
     let country: String
     let latitude: Double
     let longitude: Double
+    /// 搜索用的别名（中文名、拼音、原始名等）
+    var aliases: [String] = []
 
     var displayName: String { "\(name), \(country)" }
+
+    var searchFields: [String] {
+        var fields = [name, name.lowercased(), country, country.lowercased()]
+        for alias in aliases {
+            fields.append(alias)
+            fields.append(alias.lowercased())
+        }
+        return fields
+    }
 }
