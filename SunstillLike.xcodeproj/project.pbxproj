@@ -17,6 +17,7 @@
 		1C0000000000000000000008 /* SolarEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000009 /* SolarEngineTests.swift */; };
 		1C0000000000000000000009 /* Models.swift in Sources (Tests) */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000003 /* Models.swift */; };
 		1C000000000000000000000A /* SolarEngine.swift in Sources (Tests) */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000004 /* SolarEngine.swift */; };
+		1C000000000000000000000B /* CityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000000000000000000000C /* CityStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +40,7 @@
 		1B0000000000000000000007 /* WallpaperController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperController.swift; sourceTree = "<group>"; };
 		1B0000000000000000000008 /* ControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlPanel.swift; sourceTree = "<group>"; };
 		1B0000000000000000000009 /* SolarEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarEngineTests.swift; sourceTree = "<group>"; };
+		1B000000000000000000000C /* CityStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityStore.swift; sourceTree = "<group>"; };
 		1B000000000000000000000A /* SunstillLike.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SunstillLike.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1B000000000000000000000B /* SunstillLikeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SunstillLikeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -105,6 +107,7 @@
 			children = (
 				1B0000000000000000000003 /* Models.swift */,
 				1B0000000000000000000004 /* SolarEngine.swift */,
+				1B000000000000000000000C /* CityStore.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -245,6 +248,7 @@
 				1C0000000000000000000005 /* RenderEngine.swift in Sources */,
 				1C0000000000000000000006 /* WallpaperController.swift in Sources */,
 				1C0000000000000000000007 /* ControlPanel.swift in Sources */,
+				1C000000000000000000000B /* CityStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

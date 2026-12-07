@@ -6,58 +6,13 @@ struct ControlPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label("SunstillLike", systemImage: "sun.max.fill")
-                    .font(.headline)
-                Spacer()
-                if controller.followsSun {
-                    Image(systemName: "clock.arrow.circlepath")
-                        .foregroundStyle(.orange)
-                        .help("跟随真实太阳")
-                }
-            }
-
-            Image(nsImage: previewImage)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(height: 132)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-
-            HStack(alignment: .firstTextBaseline) {
-                Text(timeText)
-                    .font(.title3)
-                    .monospaced()
-                Spacer()
-                Text(controller.city.name)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Slider(value: minutesBinding, in: 0...1439, step: 1)
-
-            HStack {
-                Label("日出 " + format(controller.position.sunrise), systemImage: "sunrise")
-                Spacer()
-                Label("日落 " + format(controller.position.sunset), systemImage: "sunset")
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-
-            HStack(spacing: 16) {
-                Text("高度 " + String(format: "%.1f", controller.position.altitude) + "°")
-                Text("方位 " + String(format: "%.0f", controller.position.azimuth) + "°")
-            }
-            .font(.caption2)
-            .foregroundStyle(.tertiary)
-
+            header
+            preview
+            timeControls
             Divider()
-
-            Button(controller.followsSun ? "正在跟随太阳" : "恢复跟随太阳") {
-                controller.followSun()
-            }
-            .disabled(controller.followsSun)
-            .buttonStyle(.bordered)
-
+            lookGrid
+            Divider()
+            locationAndSettings
             if let error = controller.lastError {
                 Text(error)
                     .font(.caption2)
@@ -65,19 +20,167 @@ struct ControlPanel: View {
             }
         }
         .padding(14)
-        .frame(width: 320)
+        .frame(width: 340)
     }
 
+    // MARK: - 顶部状态
+
+    private var header: some View {
+        HStack {
+            Label("SunstillLike", systemImage: "sun.max.fill")
+                .font(.headline)
+            Spacer()
+            Text(controller.statusText)
+                .font(.caption2)
+                .foregroundStyle(controller.isPausedForFullScreen ? .orange : .secondary)
+        }
+    }
+
+    // MARK: - 预览
+
+    private var preview: some View {
+        Image(nsImage: previewImage)
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+            .frame(height: 120)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    // MARK: - 时间
+
+    private var timeControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(timeText)
+                    .font(.title3)
+                    .monospaced()
+                Spacer()
+                Button(controller.followsSun ? "定格" : "跟随太阳") {
+                    if controller.followsSun { controller.setTime(minutes: currentMinutes) }
+                    else { controller.followSun() }
+                }
+                .buttonStyle(.borderless)
+                .font(.caption)
+            }
+            Slider(value: minutesBinding, in: 0...1439, step: 1)
+            HStack {
+                Label("日出 " + format(controller.position.sunrise), systemImage: "sunrise")
+                Spacer()
+                Label("日落 " + format(controller.position.sunset), systemImage: "sunset")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: - Look 网格
+
+    private var lookGrid: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("光影外观").font(.caption).foregroundStyle(.secondary)
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4),
+                spacing: 6
+            ) {
+                ForEach(Look.allCases) { item in
+                    Button {
+                        controller.setLook(item)
+                    } label: {
+                        VStack(spacing: 2) {
+                            Image(nsImage: thumbnail(for: item))
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                                .frame(height: 34)
+                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                            Text(item.label)
+                                .font(.system(size: 9))
+                                .lineLimit(1)
+                        }
+                        .padding(3)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(controller.look == item ? Color.accentColor.opacity(0.18) : Color.clear)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(controller.look == item ? Color.accentColor : Color.clear, lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    // MARK: - 位置与设置
+
+    private var locationAndSettings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("地点").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("当前位置") { controller.useCurrentLocation() }
+                    .buttonStyle(.borderless)
+                    .font(.caption)
+            }
+            TextField("搜索城市", text: $controller.cityQuery)
+                .textFieldStyle(.roundedBorder)
+                .font(.caption)
+
+            let results = Array(CityStore.search(controller.cityQuery).prefix(5))
+            if !results.isEmpty {
+                VStack(spacing: 2) {
+                    ForEach(results) { item in
+                        Button {
+                            controller.selectCity(item)
+                            controller.cityQuery = ""
+                        } label: {
+                            HStack {
+                                Text(item.displayName)
+                                if controller.city.id == item.id {
+                                    Spacer()
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                            .font(.caption)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            Picker("天空", selection: Binding(
+                get: { controller.skyMode },
+                set: { controller.setSkyMode($0) }
+            )) {
+                ForEach(SkyMode.allCases) { mode in
+                    Text(mode.label).tag(mode)
+                }
+            }
+            .pickerStyle(.segmented)
+            .font(.caption)
+
+            Toggle("开机自启", isOn: Binding(
+                get: { controller.launchAtLogin },
+                set: { newValue in
+                    Task { await controller.setLaunchAtLogin(newValue) }
+                }
+            ))
+            .font(.caption)
+        }
+    }
+
+    // MARK: - 辅助
+
     private var minutesBinding: Binding<Double> {
-        Binding(
-            get: {
-                let calendar = Calendar(identifier: .gregorian)
-                return Double(
-                    calendar.component(.hour, from: controller.time) * 60
-                        + calendar.component(.minute, from: controller.time)
-                )
-            },
-            set: { controller.setTime(minutes: $0) }
+        Binding(get: { currentMinutes }, set: { controller.setTime(minutes: $0) })
+    }
+
+    private var currentMinutes: Double {
+        let calendar = Calendar(identifier: .gregorian)
+        return Double(
+            calendar.component(.hour, from: controller.time) * 60
+                + calendar.component(.minute, from: controller.time)
         )
     }
 
@@ -97,8 +200,19 @@ struct ControlPanel: View {
     private var previewImage: NSImage {
         let cgImage = RenderEngine().image(
             for: controller.position,
-            size: CGSize(width: 640, height: 400)
+            look: controller.look,
+            cloudCover: controller.skyMode == .overcast ? 0.9 : 0,
+            size: CGSize(width: 680, height: 400)
         )
-        return NSImage(cgImage: cgImage, size: NSSize(width: 640, height: 400))
+        return NSImage(cgImage: cgImage, size: NSSize(width: 680, height: 400))
+    }
+
+    private func thumbnail(for look: Look) -> NSImage {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 8 * 3_600)!
+        let date = cal.date(from: DateComponents(year: 2026, month: 6, day: 21, hour: 16))!
+        let position = SolarEngine.position(at: date, latitude: 39.9042, longitude: 116.4074)
+        let cgImage = RenderEngine().image(for: position, look: look, size: CGSize(width: 200, height: 90))
+        return NSImage(cgImage: cgImage, size: NSSize(width: 200, height: 90))
     }
 }

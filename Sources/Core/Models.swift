@@ -10,10 +10,28 @@ struct SolarPosition {
     let sunset: Date?
 }
 
-/// 一个用于展示的地点。M1 只内置一个默认城市，城市库留到 P1。
-struct City: Identifiable, Hashable {
-    let id = UUID()
+/// 天空模式：跟随真实云量，或强制晴/阴。
+enum SkyMode: String, CaseIterable, Identifiable {
+    case live, clear, overcast
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .live: return "真实云量"
+        case .clear: return "晴朗"
+        case .overcast: return "阴天"
+        }
+    }
+}
+
+/// 一个地点。内置城市列表见 CityStore。
+struct City: Identifiable, Hashable, Codable {
+    let id: String
     let name: String
+    let country: String
     let latitude: Double
     let longitude: Double
+
+    var displayName: String { "\(name), \(country)" }
 }

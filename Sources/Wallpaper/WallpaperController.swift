@@ -1,29 +1,68 @@
 import AppKit
+import CoreLocation
 import Foundation
+import ServiceManagement
 import SwiftUI
 
-/// 壁纸刷新协调器。M1：默认地点北京，每分钟刷新一次，拖动滑块立即刷新。
+/// 壁纸刷新协调器。负责：偏好持久化、定时刷新、全屏暂停、位置、开机自启。
 @MainActor
 final class WallpaperController: ObservableObject {
     static let shared = WallpaperController()
 
+    // MARK: - 用户可见状态
     @Published var time: Date = Date()
     @Published var followsSun = true
+    @Published var look: Look = .blinds
+    @Published var skyMode: SkyMode = .clear
+    @Published var city: City = CityStore.beijing {
+        didSet { savePreferences() }
+    }
+    @Published var cityQuery = ""
+    @Published var isUsingCurrentLocation = false
+    @Published var isPausedForFullScreen = false
+    @Published var launchAtLogin = false
     @Published private(set) var lastError: String?
-
-    let city = City(name: "北京", latitude: 39.9042, longitude: 116.4074)
+    @Published private(set) var cloudCover: Double = 0
 
     private let renderer = RenderEngine()
+    private let locationManager = CLLocationManager()
     private var timer: Timer?
+    private var fullScreenObserver: NSObjectProtocol?
+    private let defaults = UserDefaults.standard
 
-    private init() {}
+    private enum Keys {
+        static let cityID = "cityID"
+        static let look = "look"
+        static let skyMode = "skyMode"
+        static let useCurrentLocation = "useCurrentLocation"
+    }
+
+    private init() {
+        loadPreferences()
+        locationManager.desiredAccuracy = kCLLocationAccuracyThreeKilometers
+    }
+
+    // MARK: - 计算属性
 
     var position: SolarPosition {
         SolarEngine.position(at: time, latitude: city.latitude, longitude: city.longitude)
     }
 
+    var statusText: String {
+        if isPausedForFullScreen { return "全屏中 · 已暂停" }
+        if followsSun { return "跟随太阳" }
+        return "时间已定格"
+    }
+
+    // MARK: - 生命周期
+
     func start() {
         refresh()
+        startTimer()
+        observeFullScreen()
+    }
+
+    private func startTimer() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             Task { @MainActor in
@@ -33,6 +72,8 @@ final class WallpaperController: ObservableObject {
             }
         }
     }
+
+    // MARK: - 用户操作
 
     func setTime(minutes: Double) {
         followsSun = false
@@ -47,8 +88,59 @@ final class WallpaperController: ObservableObject {
         refresh()
     }
 
+    func setLook(_ newLook: Look) {
+        look = newLook
+        savePreferences()
+        refresh()
+    }
+
+    func setSkyMode(_ mode: SkyMode) {
+        skyMode = mode
+        savePreferences()
+        refresh()
+    }
+
+    func selectCity(_ selected: City) {
+        city = selected
+        isUsingCurrentLocation = false
+        savePreferences()
+        refresh()
+    }
+
+    func useCurrentLocation() {
+        isUsingCurrentLocation = true
+        savePreferences()
+        requestLocation()
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) async {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try await SMAppService.mainApp.unregister()
+            }
+            launchAtLogin = enabled
+        } catch {
+            lastError = "开机自启设置失败: \(error.localizedDescription)"
+        }
+    }
+
+    func syncLaunchAtLoginStatus() {
+        launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    // MARK: - 刷新
+
     private func refresh() {
-        let image = renderer.image(for: position, size: CGSize(width: 2560, height: 1600))
+        guard !isPausedForFullScreen else { return }
+        let effectiveCloud = cloudCover(for: skyMode)
+        let image = renderer.image(
+            for: position,
+            look: look,
+            cloudCover: effectiveCloud,
+            size: CGSize(width: 2560, height: 1600)
+        )
         do {
             let url = try writeToDisk(image)
             let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
@@ -63,6 +155,119 @@ final class WallpaperController: ObservableObject {
             lastError = error.localizedDescription
         }
     }
+
+    /// M1/M2 先用固定云量值；MET Norway 实时云量接口留到下一阶段。
+    private func cloudCover(for mode: SkyMode) -> Double {
+        switch mode {
+        case .clear: return 0
+        case .overcast: return 0.9
+        case .live: return cloudCover
+        }
+    }
+
+    // MARK: - 全屏检测
+
+    private func observeFullScreen() {
+        fullScreenObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            else { return }
+            Task { @MainActor in
+                self?.checkFullScreen(for: app)
+            }
+        }
+    }
+
+    private func checkFullScreen(for app: NSRunningApplication) {
+        let isFullScreen = isAppInFullScreen(app)
+        if isFullScreen != isPausedForFullScreen {
+            isPausedForFullScreen = isFullScreen
+            if !isFullScreen { refresh() }
+        }
+    }
+
+    /// 通过 CGWindowList 检查是否有覆盖整个主屏的无边框窗口。
+    private func isAppInFullScreen(_ app: NSRunningApplication) -> Bool {
+        let pid = app.processIdentifier
+        guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                as? [[String: Any]] else { return false }
+        guard let screenFrame = NSScreen.main?.frame else { return false }
+
+        return windows.contains { window in
+            guard let ownerPID = window[kCGWindowOwnerPID as String] as? Int,
+                  ownerPID == pid,
+                  let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                  let width = bounds["Width"] as? CGFloat,
+                  let height = bounds["Height"] as? CGFloat,
+                  let layer = window[kCGWindowLayer as String] as? Int,
+                  layer == 0 else { return false }
+            return width >= screenFrame.width - 2 && height >= screenFrame.height - 2
+        }
+    }
+
+    // MARK: - 定位
+
+    private func requestLocation() {
+        switch locationManager.authorizationStatus {
+        case .notDetermined:
+            locationManager.delegate = locationDelegate
+            locationManager.requestWhenInUseAuthorization()
+        case .authorized, .authorizedAlways:
+            locationManager.delegate = locationDelegate
+            locationManager.requestLocation()
+        default:
+            lastError = "定位权限未开启，请在系统设置中允许"
+        }
+    }
+
+    private lazy var locationDelegate: LocationDelegate = {
+        let delegate = LocationDelegate()
+        delegate.onLocation = { [weak self] location in
+            Task { @MainActor in
+                guard let self else { return }
+                self.city = City(
+                    id: "current",
+                    name: "当前位置",
+                    country: "",
+                    latitude: location.coordinate.latitude,
+                    longitude: location.coordinate.longitude
+                )
+                self.refresh()
+            }
+        }
+        delegate.onError = { [weak self] message in
+            Task { @MainActor in self?.lastError = message }
+        }
+        return delegate
+    }()
+
+    // MARK: - 偏好持久化
+
+    private func loadPreferences() {
+        if let id = defaults.string(forKey: Keys.cityID), let savedCity = CityStore.city(withID: id) {
+            city = savedCity
+        }
+        if let raw = defaults.string(forKey: Keys.look), let savedLook = Look(rawValue: raw) {
+            look = savedLook
+        }
+        if let raw = defaults.string(forKey: Keys.skyMode), let savedMode = SkyMode(rawValue: raw) {
+            skyMode = savedMode
+        }
+        isUsingCurrentLocation = defaults.bool(forKey: Keys.useCurrentLocation)
+        syncLaunchAtLoginStatus()
+    }
+
+    private func savePreferences() {
+        defaults.set(city.id, forKey: Keys.cityID)
+        defaults.set(look.rawValue, forKey: Keys.look)
+        defaults.set(skyMode.rawValue, forKey: Keys.skyMode)
+        defaults.set(isUsingCurrentLocation, forKey: Keys.useCurrentLocation)
+    }
+
+    // MARK: - 图片落盘
 
     private func writeToDisk(_ image: CGImage) throws -> URL {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -79,5 +284,26 @@ final class WallpaperController: ObservableObject {
         }
         try data.write(to: url)
         return url
+    }
+}
+
+// MARK: - CLLocationManagerDelegate
+
+private final class LocationDelegate: NSObject, CLLocationManagerDelegate {
+    var onLocation: ((CLLocation) -> Void)?
+    var onError: ((String) -> Void)?
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        if let location = locations.last { onLocation?(location) }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        onError?("定位失败: \(error.localizedDescription)")
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager.authorizationStatus == .authorized || manager.authorizationStatus == .authorizedAlways {
+            manager.requestLocation()
+        }
     }
 }
