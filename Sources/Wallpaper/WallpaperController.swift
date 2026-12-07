@@ -25,6 +25,7 @@ final class WallpaperController: ObservableObject {
     @Published private(set) var cloudCover: Double = 0
 
     private let renderer = RenderEngine()
+    private let weatherService = WeatherService.shared
     private let locationManager = CLLocationManager()
     private var timer: Timer?
     private var fullScreenObserver: NSObjectProtocol?
@@ -57,7 +58,7 @@ final class WallpaperController: ObservableObject {
     // MARK: - 生命周期
 
     func start() {
-        refresh()
+        Task { await refresh() }
         startTimer()
         observeFullScreen()
     }
@@ -68,9 +69,14 @@ final class WallpaperController: ObservableObject {
             Task { @MainActor in
                 guard let self else { return }
                 if self.followsSun { self.time = Date() }
-                self.refresh()
+                await self.refresh()
             }
         }
+    }
+
+    /// UI 里手动触发的刷新（不改变时间等状态）
+    func refreshNow() {
+        Task { await refresh() }
     }
 
     // MARK: - 用户操作
@@ -79,32 +85,32 @@ final class WallpaperController: ObservableObject {
         followsSun = false
         let start = Calendar(identifier: .gregorian).startOfDay(for: Date())
         time = start.addingTimeInterval(minutes * 60)
-        refresh()
+        Task { await refresh() }
     }
 
     func followSun() {
         followsSun = true
         time = Date()
-        refresh()
+        Task { await refresh() }
     }
 
     func setLook(_ newLook: Look) {
         look = newLook
         savePreferences()
-        refresh()
+        Task { await refresh() }
     }
 
     func setSkyMode(_ mode: SkyMode) {
         skyMode = mode
         savePreferences()
-        refresh()
+        Task { await refresh() }
     }
 
     func selectCity(_ selected: City) {
         city = selected
         isUsingCurrentLocation = false
         savePreferences()
-        refresh()
+        Task { await refresh() }
     }
 
     func useCurrentLocation() {
@@ -132,9 +138,25 @@ final class WallpaperController: ObservableObject {
 
     // MARK: - 刷新
 
-    private func refresh() {
+    private func refresh() async {
         guard !isPausedForFullScreen else { return }
-        let effectiveCloud = cloudCover(for: skyMode)
+
+        // Live 模式才请求 MET Norway（内部按小时缓存）；其它模式不联网
+        var effectiveCloud: Double
+        switch skyMode {
+        case .clear: effectiveCloud = 0
+        case .overcast: effectiveCloud = 0.9
+        case .live:
+            let value = await weatherService.cloudCover(
+                latitude: city.latitude, longitude: city.longitude
+            )
+            if abs(value - cloudCover) > 0.01 {
+                cloudCover = value
+                savePreferences()
+            }
+            effectiveCloud = value
+        }
+
         let image = renderer.image(
             for: position,
             look: look,
@@ -156,13 +178,8 @@ final class WallpaperController: ObservableObject {
         }
     }
 
-    /// M1/M2 先用固定云量值；MET Norway 实时云量接口留到下一阶段。
-    private func cloudCover(for mode: SkyMode) -> Double {
-        switch mode {
-        case .clear: return 0
-        case .overcast: return 0.9
-        case .live: return cloudCover
-        }
+    var lastWeatherUpdate: Date? {
+        weatherService.lastFetchDate()
     }
 
     // MARK: - 全屏检测
@@ -185,7 +202,7 @@ final class WallpaperController: ObservableObject {
         let isFullScreen = isAppInFullScreen(app)
         if isFullScreen != isPausedForFullScreen {
             isPausedForFullScreen = isFullScreen
-            if !isFullScreen { refresh() }
+            if !isFullScreen { Task { await refresh() } }
         }
     }
 
@@ -235,7 +252,7 @@ final class WallpaperController: ObservableObject {
                     latitude: location.coordinate.latitude,
                     longitude: location.coordinate.longitude
                 )
-                self.refresh()
+                Task { await self.refresh() }
             }
         }
         delegate.onError = { [weak self] message in
@@ -265,6 +282,18 @@ final class WallpaperController: ObservableObject {
         defaults.set(look.rawValue, forKey: Keys.look)
         defaults.set(skyMode.rawValue, forKey: Keys.skyMode)
         defaults.set(isUsingCurrentLocation, forKey: Keys.useCurrentLocation)
+
+        // 同步给屏保（免费签名下不用 App Group，直接写共享 JSON）
+        let shared = SharedPreferences(
+            look: look.rawValue,
+            cityID: city.id,
+            cityName: city.name,
+            latitude: city.latitude,
+            longitude: city.longitude,
+            skyMode: skyMode.rawValue,
+            cloudCover: cloudCover
+        )
+        shared.save()
     }
 
     // MARK: - 图片落盘

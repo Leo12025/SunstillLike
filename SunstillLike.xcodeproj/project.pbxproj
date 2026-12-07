@@ -18,6 +18,15 @@
 		1C0000000000000000000009 /* Models.swift in Sources (Tests) */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000003 /* Models.swift */; };
 		1C000000000000000000000A /* SolarEngine.swift in Sources (Tests) */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000004 /* SolarEngine.swift */; };
 		1C000000000000000000000B /* CityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000000000000000000000C /* CityStore.swift */; };
+		1C000000000000000000000C /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B000000000000000000000D /* WeatherService.swift */; };
+		1CC0000000000000000000001 /* SunstillSaverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC0000000000000000000001 /* SunstillSaverView.swift */; };
+		1CC0000000000000000000002 /* Models.swift in Saver Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000003 /* Models.swift */; };
+		1CC0000000000000000000003 /* SolarEngine.swift in Saver Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000004 /* SolarEngine.swift */; };
+		1CC0000000000000000000004 /* Looks.swift in Saver Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000005 /* Looks.swift */; };
+		1CC0000000000000000000005 /* RenderEngine.swift in Saver Sources */ = {isa = PBXBuildFile; fileRef = 1B0000000000000000000006 /* RenderEngine.swift */; };
+		1CC0000000000000000000006 /* SharedPreferences.swift in Saver Sources */ = {isa = PBXBuildFile; fileRef = 1BC0000000000000000000003 /* SharedPreferences.swift */; };
+		1CD0000000000000000000001 /* SharedPreferences.swift in App Sources */ = {isa = PBXBuildFile; fileRef = 1BC0000000000000000000003 /* SharedPreferences.swift */; };
+		1CD0000000000000000000002 /* ScreenSaverInstaller.swift in App Sources */ = {isa = PBXBuildFile; fileRef = 1BC0000000000000000000005 /* ScreenSaverInstaller.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,8 +50,14 @@
 		1B0000000000000000000008 /* ControlPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlPanel.swift; sourceTree = "<group>"; };
 		1B0000000000000000000009 /* SolarEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarEngineTests.swift; sourceTree = "<group>"; };
 		1B000000000000000000000C /* CityStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CityStore.swift; sourceTree = "<group>"; };
+		1B000000000000000000000D /* WeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherService.swift; sourceTree = "<group>"; };
 		1B000000000000000000000A /* SunstillLike.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SunstillLike.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1B000000000000000000000B /* SunstillLikeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SunstillLikeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1BC0000000000000000000001 /* SunstillSaverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunstillSaverView.swift; sourceTree = "<group>"; };
+		1BC0000000000000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1BC0000000000000000000003 /* SharedPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedPreferences.swift; sourceTree = "<group>"; };
+		1BC0000000000000000000004 /* SunstillSaver.saver */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SunstillSaver.saver; sourceTree = BUILT_PRODUCTS_DIR; };
+		1BC0000000000000000000005 /* ScreenSaverInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSaverInstaller.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -60,6 +75,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1EC0000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -69,6 +91,7 @@
 				1A0000000000000000000010 /* App */,
 				1A0000000000000000000015 /* Sources */,
 				1A0000000000000000000016 /* Tests */,
+				1AC0000000000000000000001 /* ScreenSaver */,
 				1A0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -78,6 +101,7 @@
 			children = (
 				1B000000000000000000000A /* SunstillLike.app */,
 				1B000000000000000000000B /* SunstillLikeTests.xctest */,
+				1BC0000000000000000000004 /* SunstillSaver.saver */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -108,6 +132,9 @@
 				1B0000000000000000000003 /* Models.swift */,
 				1B0000000000000000000004 /* SolarEngine.swift */,
 				1B000000000000000000000C /* CityStore.swift */,
+				1B000000000000000000000D /* WeatherService.swift */,
+				1BC0000000000000000000003 /* SharedPreferences.swift */,
+				1BC0000000000000000000005 /* ScreenSaverInstaller.swift */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -135,6 +162,15 @@
 				1B0000000000000000000008 /* ControlPanel.swift */,
 			);
 			path = UI;
+			sourceTree = "<group>";
+		};
+		1AC0000000000000000000001 /* ScreenSaver */ = {
+			isa = PBXGroup;
+			children = (
+				1BC0000000000000000000001 /* SunstillSaverView.swift */,
+				1BC0000000000000000000002 /* Info.plist */,
+			);
+			path = ScreenSaver;
 			sourceTree = "<group>";
 		};
 		1A0000000000000000000016 /* Tests */ = {
@@ -183,6 +219,23 @@
 			productReference = 1B000000000000000000000B /* SunstillLikeTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		1DC0000000000000000000001 /* SunstillSaver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1HC0000000000000000000001 /* Build configuration list for PBXNativeTarget "SunstillSaver" */;
+			buildPhases = (
+				1EC0000000000000000000001 /* Sources */,
+				1EC0000000000000000000002 /* Frameworks */,
+				1EC0000000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SunstillSaver;
+			productName = SunstillSaver;
+			productReference = 1BC0000000000000000000004 /* SunstillSaver.saver */;
+			productType = "com.apple.product-type.bundle";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -215,6 +268,7 @@
 			targets = (
 				1D0000000000000000000001 /* SunstillLike */,
 				1D0000000000000000000002 /* SunstillLikeTests */,
+				1DC0000000000000000000001 /* SunstillSaver */,
 			);
 		};
 /* End PBXProject section */
@@ -228,6 +282,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1E0000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1EC0000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -249,6 +310,9 @@
 				1C0000000000000000000006 /* WallpaperController.swift in Sources */,
 				1C0000000000000000000007 /* ControlPanel.swift in Sources */,
 				1C000000000000000000000B /* CityStore.swift in Sources */,
+				1C000000000000000000000C /* WeatherService.swift in Sources */,
+				1CD0000000000000000000001 /* SharedPreferences.swift in App Sources */,
+				1CD0000000000000000000002 /* ScreenSaverInstaller.swift in App Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -259,6 +323,19 @@
 				1C0000000000000000000008 /* SolarEngineTests.swift in Sources */,
 				1C0000000000000000000009 /* Models.swift in Sources (Tests) */,
 				1C000000000000000000000A /* SolarEngine.swift in Sources (Tests) */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1EC0000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1CC0000000000000000000001 /* SunstillSaverView.swift in Sources */,
+				1CC0000000000000000000002 /* Models.swift in Saver Sources */,
+				1CC0000000000000000000003 /* SolarEngine.swift in Saver Sources */,
+				1CC0000000000000000000004 /* Looks.swift in Saver Sources */,
+				1CC0000000000000000000005 /* RenderEngine.swift in Saver Sources */,
+				1CC0000000000000000000006 /* SharedPreferences.swift in Saver Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -390,6 +467,44 @@
 			};
 			name = Release;
 		};
+		1GC0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				INFOPLIST_FILE = ScreenSaver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.sunstilllike.saver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Debug;
+		};
+		1GC0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				INFOPLIST_FILE = ScreenSaver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.sunstilllike.saver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				WRAPPER_EXTENSION = saver;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -416,6 +531,15 @@
 			buildConfigurations = (
 				1G0000000000000000000005 /* Debug */,
 				1G0000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1HC0000000000000000000001 /* Build configuration list for PBXNativeTarget "SunstillSaver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1GC0000000000000000000001 /* Debug */,
+				1GC0000000000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

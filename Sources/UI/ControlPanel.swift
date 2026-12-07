@@ -160,6 +160,21 @@ struct ControlPanel: View {
             .pickerStyle(.segmented)
             .font(.caption)
 
+            if controller.skyMode == .live {
+                HStack(spacing: 4) {
+                    Text("云量 \(Int(controller.cloudCover * 100))%")
+                    if let updated = controller.lastWeatherUpdate {
+                        Text("· 更新于 \(timeText(for: updated))")
+                    }
+                    Spacer()
+                    Button("刷新") { controller.refreshNow() }
+                        .buttonStyle(.borderless)
+                        .font(.caption2)
+                }
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+            }
+
             Toggle("开机自启", isOn: Binding(
                 get: { controller.launchAtLogin },
                 set: { newValue in
@@ -167,6 +182,24 @@ struct ControlPanel: View {
                 }
             ))
             .font(.caption)
+
+            Divider()
+            VStack(alignment: .leading, spacing: 4) {
+                Text("屏保").font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Button("打开屏保目录") {
+                        ScreenSaverInstaller.openScreenSaversDirectory()
+                    }
+                    Button("屏保设置") {
+                        ScreenSaverInstaller.openScreenSaverSettings()
+                    }
+                }
+                .buttonStyle(.borderless)
+                .font(.caption2)
+                Text("用 Xcode 编译 SunstillSaver target，将 .saver 拖入打开的目录即可")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
         }
     }
 
@@ -192,6 +225,10 @@ struct ControlPanel: View {
 
     private func format(_ date: Date?) -> String {
         guard let date else { return "--:--" }
+        return timeText(for: date)
+    }
+
+    private func timeText(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
