@@ -149,27 +149,39 @@ struct RenderEngine {
         // 云量越大，光越弱越灰
         light.alpha *= 1 - cloudCover * 0.55
 
-        // 柔光晕
-        context.saveGState()
-        context.setShadow(offset: .zero, blur: 26, color: CGColor(
-            red: light.red, green: light.green, blue: light.blue, alpha: 0.35
-        ))
-        context.setFillColor(CGColor(
-            red: light.red, green: light.green, blue: light.blue, alpha: light.alpha * 0.45
-        ))
-        context.addPath(geometry.path)
-        context.fillPath()
-        context.restoreGState()
+        // 柔光晕：多层扩大的圆角矩形，模拟光线在墙面上的散射
+        for layer in (0..<5).reversed() {
+            let expand = CGFloat(layer) * 14
+            let haloRect = rect.insetBy(dx: -expand, dy: -expand)
+            context.setFillColor(CGColor(
+                red: light.red, green: light.green, blue: light.blue,
+                alpha: 0.035 + Double(layer) * 0.010
+            ))
+            context.addPath(CGPath(roundedRect: haloRect, cornerWidth: 10 + expand / 2,
+                                   cornerHeight: 10 + expand / 2, transform: nil))
+            context.fillPath()
+        }
 
         // 主体光斑 + 内部图案，统一裁剪到光斑形状内
         context.saveGState()
         context.addPath(geometry.path)
         context.clip()
 
-        context.setFillColor(CGColor(
-            red: light.red, green: light.green, blue: light.blue, alpha: light.alpha
-        ))
-        context.fill(rect)
+        // 主体：中心实、边缘柔（径向渐变叠加）
+        let colors = [
+            CGColor(red: light.red, green: light.green, blue: light.blue, alpha: light.alpha),
+            CGColor(red: light.red, green: light.green, blue: light.blue, alpha: light.alpha * 0.55)
+        ] as CFArray
+        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+            let center = CGPoint(x: rect.midX, y: rect.midY)
+            let radius = max(rect.width, rect.height) / 2
+            context.drawRadialGradient(
+                gradient,
+                startCenter: center, startRadius: 0,
+                endCenter: center, endRadius: radius,
+                options: []
+            )
+        }
 
         drawPattern(
             context: context, rect: rect, pattern: look.pattern,

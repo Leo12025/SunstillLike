@@ -158,27 +158,50 @@ final class WallpaperController: ObservableObject {
             effectiveCloud = value
         }
 
-        // Metal 优先，失败时回退到 Core Graphics
-        let image = metalRenderer.render(
-            for: position, look: look, cloudCover: effectiveCloud,
-            size: CGSize(width: 2560, height: 1600)
-        ) ?? renderer.image(
-            for: position, look: look, cloudCover: effectiveCloud,
-            size: CGSize(width: 2560, height: 1600)
-        )
+        // 每屏独立光照：按屏幕序号给方位角一个微小偏移，并匹配该屏实际像素尺寸
+        let screens = NSScreen.screens
+        let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
+            .imageScaling: NSImageScaling.scaleAxesIndependently.rawValue,
+            .allowClipping: false
+        ]
         do {
-            let url = try writeToDisk(image)
-            let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
-                .imageScaling: NSImageScaling.scaleAxesIndependently.rawValue,
-                .allowClipping: false
-            ]
-            for screen in NSScreen.screens {
+            for (index, screen) in screens.enumerated() {
+                let shifted = shiftedPosition(position, forScreen: index, of: screens.count)
+                let pixelSize = screenPixelSize(screen)
+
+                let image = metalRenderer.render(
+                    for: shifted, look: look, cloudCover: effectiveCloud, size: pixelSize
+                ) ?? renderer.image(
+                    for: shifted, look: look, cloudCover: effectiveCloud, size: pixelSize
+                )
+                let url = try writeToDisk(image, suffix: screens.count > 1 ? "-\(index)" : "")
                 try NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: options)
             }
             lastError = nil
         } catch {
             lastError = error.localizedDescription
         }
+    }
+
+    /// 多屏时给每屏一个方位偏移（中心屏为 0，左右各 ±12°），模拟不同朝向的墙面
+    private func shiftedPosition(_ position: SolarPosition, forScreen index: Int, of total: Int) -> SolarPosition {
+        guard total > 1 else { return position }
+        let center = Double(total - 1) / 2
+        let offset = (Double(index) - center) * 12
+        return SolarPosition(
+            altitude: position.altitude,
+            azimuth: (position.azimuth + offset + 360).truncatingRemainder(dividingBy: 360),
+            sunrise: position.sunrise,
+            sunset: position.sunset
+        )
+    }
+
+    private func screenPixelSize(_ screen: NSScreen) -> CGSize {
+        let scale = screen.backingScaleFactor
+        return CGSize(
+            width: max(800, screen.frame.width * scale),
+            height: max(500, screen.frame.height * scale)
+        )
     }
 
     var lastWeatherUpdate: Date? {
@@ -301,11 +324,11 @@ final class WallpaperController: ObservableObject {
 
     // MARK: - 图片落盘
 
-    private func writeToDisk(_ image: CGImage) throws -> URL {
+    private func writeToDisk(_ image: CGImage, suffix: String = "") throws -> URL {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("SunstillLike", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let url = directory.appendingPathComponent("wallpaper.png")
+        let url = directory.appendingPathComponent("wallpaper\(suffix).png")
         let representation = NSBitmapImageRep(cgImage: image)
         guard let data = representation.representation(using: .png, properties: [:]) else {
             throw NSError(

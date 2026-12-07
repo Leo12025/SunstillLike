@@ -89,19 +89,32 @@ kernel void renderLight(
     int pattern = int(params.modes.x);
     int aperture = int(params.modes.y);
 
-    // 墙面底色（暖灰渐变 + 云量压暗）
-    float shade = 0.84 - 0.30 * uv.y - cloudCover * 0.16;
-    float3 wall = float3(shade, shade * 0.985, shade * 0.96);
-    // 细微颗粒
-    wall -= hash(float2(gid)) * 0.015;
+    // 墙面：暖灰渐变 + 低频色温变化 + 细颗粒 + 云量压暗
+    float shade = 0.86 - 0.26 * uv.y - cloudCover * 0.16;
+    float3 wall = float3(shade, shade * 0.982, shade * 0.95);
+    wall += float3(0.012, 0.004, -0.008) * sin(uv.x * 3.0 + uv.y * 2.0);
+    wall -= hash(float2(gid)) * 0.012;
 
-    float mask = apertureMask(uv, params.spotCenter.xy, params.spotSize.xy, aperture);
+    float2 center = params.spotCenter.xy;
+    float2 size = params.spotSize.xy;
+    float mask = apertureMask(uv, center, size, aperture);
+
+    // 光晕：光斑外一圈柔和散射
+    float2 haloDist = abs((uv - center) / (size * 1.35));
+    float halo = smoothstep(1.3, 0.7, max(haloDist.x, haloDist.y));
+    halo = halo * (1.0 - mask) * 0.18;
+    wall = mix(wall, wall * 0.75 + params.lightColor.rgb, halo);
+
     if (mask > 0.0) {
-        float shadow = patternShadow(uv, params.spotCenter.xy, params.spotSize.xy,
-                                     pattern, time, altitude);
-        float strength = mask * (1.0 - shadow * 0.55) * params.lightColor.a;
+        float shadow = patternShadow(uv, center, size, pattern, time, altitude);
+        // 光斑内离中心越远越柔和
+        float2 local = (uv - center) / size;
+        float falloff = smoothstep(1.15, 0.25, length(local));
+        float strength = mask * falloff * (1.0 - shadow * 0.60) * params.lightColor.a;
         float3 light = params.lightColor.rgb;
-        wall = mix(wall, wall * 0.55 + light, strength);
+        // 光斑内暖色渐变：底部更暖，顶部偏白
+        light = mix(light, float3(1.0, 0.96, 0.88), local.y * 0.25);
+        wall = mix(wall, wall * 0.42 + light, strength);
     }
 
     output.write(float4(wall, 1.0), gid);
